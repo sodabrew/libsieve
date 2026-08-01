@@ -57,7 +57,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 %%
 
 \"				{ BEGIN QSTRING; TRACE_DEBUG( "Begin QSTRING" ); return QUOTE; }
-\[				{ BEGIN DOMAINLIT; TRACE_DEBUG( "Begin DOMAINLIT" ); return yytext[0]; }
+\[				{ BEGIN DOMAINLIT; TRACE_DEBUG( "Begin DOMAINLIT" ); return (unsigned char)yytext[0]; }
 \(				{ BEGIN COMMENT; TRACE_DEBUG( "Begin COMMENT" ); yyextra = 1; /* no return */ }
 \)				{ libsieve_addrerror(context, yyscanner, "address parse error, "
 					  "unexpected `')'' "
@@ -66,7 +66,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 [<>\(\)@,;:\"\.\[\]\\]		{
 		/* Return the special character */
-		return yytext[0];
+		return (unsigned char)yytext[0];
 				}
 ([\ \t\n\r])+			{
 		TRACE_DEBUG( "Whitespace silently murdered." );
@@ -102,7 +102,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 <DOMAINLIT>\]			{
 		BEGIN INITIAL;
 		TRACE_DEBUG( "End DOMAINLIT" );
-		return yytext[0];
+		return (unsigned char)yytext[0];
 		};
 
 <COMMENT>([^\(\)])+		{ /* ignore comments */ }

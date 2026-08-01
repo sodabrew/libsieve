@@ -152,6 +152,20 @@ CRLF		(\r\n|\r|\n)
 <INITIAL>[ \t\n\r] ;	/* ignore whitespace */
 <INITIAL>#.* ;		/* ignore comments */
 <INITIAL>\/\*           { BEGIN COMMENT; }
-.			return yytext[0];
+.			{
+				/* Return the matched octet as a non-negative int.
+				 * Plain "return yytext[0]" depends on whether char is
+				 * signed: on signed-char hosts the post-input 0xff byte
+				 * becomes -1, and Bison treats any yylex() value <= 0 as
+				 * EOF.  On unsigned-char hosts (RISC-V, many ARM ABIs)
+				 * the same byte is token 255 and every script fails
+				 * with a syntax error.  Zero-extend the byte, and map
+				 * 0xff to EOF so both ABIs end the token stream the
+				 * same way. */
+				int c = (unsigned char)yytext[0];
+				if (c == 0xff)
+					return 0;
+				return c;
+			}
 
 %%
