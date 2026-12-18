@@ -48,7 +48,6 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 /* sv_util */
 #include "src/sv_util/util.h"
 #include "sieve.h"
-#include "sieve-lex.h"
 #define THIS_MODULE "sv_parser"
 
 struct vtags {
@@ -541,6 +540,11 @@ tests: test                      { $$ = libsieve_new_testlist($1, NULL); }
 	;
 
 %%
+
+typedef struct yy_buffer_state *YY_BUFFER_STATE;
+YY_BUFFER_STATE libsieve_sieve_scan_string(const char *, void *);
+void libsieve_sieve_delete_buffer(YY_BUFFER_STATE, void *);
+int libsieve_sieveget_lineno(void *);
 
 commandlist_t *libsieve_sieve_parse_buffer(struct sieve2_context *context)
 {

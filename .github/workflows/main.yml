@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, maintenance, dev ]
+  pull_request:
+    branches: [ master, maintenance, dev ]
+  schedule:
+    - cron: '35 7 * * 1,3,6'
+jobs:
+  ubuntu-24:
+    runs-on: ubuntu-24.04
+    name: Ubuntu 24.04
+    steps:
+     - uses: actions/checkout@v6
+     - name: Install prereqs
+       run: |
+          sudo apt-get install -y gcc make build-essential autoconf automake m4 libtool flex bison
+     - name: Build libsieve
+       run: |
+          autoreconf -i
+          ./configure
+          make -j$(nproc)
+          sudo make install
+  debian-13:
+    runs-on: ubuntu-24.04
+    name: Debian 13
+    container: debian:13
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install prereqs
+        run: |
+          apt-get update
+          apt-get install -y gcc make build-essential autoconf automake m4 libtool flex bison
+      - name: Build libsieve
+        run: |
+          autoreconf -i
+          ./configure
+          make -j$(nproc)
+          make install
+  fedora-42:
+    runs-on: ubuntu-24.04
+    name: Fedora 42
+    container: fedora:42
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install prereqs
+        run: |
+          dnf update -y
+          dnf install -y git gcc make autoconf automake m4 libtool flex bison
+      - name: Build libsieve
+        run: |
+          autoreconf -i
+          ./configure
+          make -j$(nproc)
+          make install
+  archlinux:
+    runs-on: ubuntu-24.04
+    name: Arch Linux
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install prereqs
+        run: |
+          pacman -Syu --noconfirm
+          pacman -Sy --noconfirm git gcc make autoconf automake m4 libtool flex bison
+      - name: Build libsieve
+        run: |
+          autoreconf -i
+          ./configure
+          make -j$(nproc)
+          make install

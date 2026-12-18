@@ -26,7 +26,7 @@
 #define THIS_MODULE "sv_parser"
 %}
 
-%option yylineno 8bit fast
+%option yylineno 8bit full
 %option noyywrap noinput nounput
 %option noyyget_extra noyyget_leng noyyget_text noyyget_in noyyset_in
 %option noyyset_out noyyget_out noyyget_lval noyyset_lval

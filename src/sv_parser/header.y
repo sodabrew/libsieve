@@ -25,7 +25,6 @@
 /* sv_parser */
 #include "header.h"
 #include "headerinc.h"
-#include "header-lex.h"
 extern YY_DECL;
 /* sv_include */
 #include "src/sv_include/sieve2_error.h"
@@ -74,6 +73,13 @@ body: /* empty */ | TEXT                      {
                 };
 
 %%
+
+typedef void *yyscan_t;
+typedef struct yy_buffer_state *YY_BUFFER_STATE;
+YY_BUFFER_STATE libsieve_header_scan_string(const char *, void *);
+void libsieve_header_delete_buffer(YY_BUFFER_STATE, void *);
+int libsieve_headerget_lineno(void *);
+void libsieve_headerset_lineno(int, void *);
 
 /* copy header error message into buffer provided by sieve parser */
 void libsieve_headererror(struct sieve2_context *context, yyscan_t yyscanner, const char *s)

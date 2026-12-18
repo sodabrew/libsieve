@@ -39,10 +39,17 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 /* sv_util */
 #include "src/sv_util/util.h"
 
+/* addr.h needs forward declaration of sieve2_context */
+struct sieve2_context;
+
 /* sv_parser */
 #include "addr.h"
 #include "addrinc.h"
-#include "addr-lex.h"
+
+typedef struct yy_buffer_state *YY_BUFFER_STATE;
+YY_BUFFER_STATE libsieve_addr_scan_string(const char *, void *);
+void libsieve_addr_delete_buffer(YY_BUFFER_STATE, void *);
+
 extern YY_DECL;
 static void libsieve_addrappend(struct sieve2_context *context);
 static struct address *libsieve_addrstructcopy(struct sieve2_context *context);
@@ -102,14 +109,16 @@ mailbox:
 		context->addr_addr->name = libsieve_strdup( $1 );
 		};
 
-angle_addr: '<' addr_spec '>'		{ TRACE_DEBUG( "angle_addr: addr_spec: %s", $2 ); }
+angle_addr: '<' addr_spec '>'		{ $$ = $2; TRACE_DEBUG( "angle_addr: addr_spec: %s", $2 ); }
 	| '<' route ':' addr_spec '>'	{
+		$$ = $4;
 		TRACE_DEBUG( "angle_addr: route addr_spec: %s:%s", $2, $4 );
 		// This is a "top terminal" state...
 		TRACE_DEBUG( "context->addr_addr->route: %s", $2 );
 		context->addr_addr->route = libsieve_strdup( $2 );
 		}
 	| '<' '>'			{
+		$$ = "";
 		TRACE_DEBUG("angle_addr: <>");
 		context->addr_addr->mailbox = libsieve_strdup( "" );
 		};

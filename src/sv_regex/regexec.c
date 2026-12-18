@@ -1128,7 +1128,7 @@ proceed_next_node (preg, nregs, regs, mctx, pidx, node, eps_via_nodes, fs)
   if (IS_EPSILON_NODE (dfa->nodes[node].type))
     {
       re_node_set *cur_nodes = &mctx->state_log[*pidx]->nodes;
-      int ndest, dest_nodes[2];
+      int ndest, dest_nodes[2] = { 0, 0 };
       err = re_node_set_insert (eps_via_nodes, node);
       if (BE (err < 0, 0))
 	return -1;
@@ -1925,7 +1925,7 @@ sift_states_bkref (preg, mctx, sctx, str_idx, dest_nodes)
 					   dst_node)
 		  || check_dst_limits (dfa, &sctx->limits, mctx, node,
 				       str_idx, dst_node, to_idx))
-		continue;
+			continue;
 		{
 		  re_dfastate_t *cur_state;
 		  entry->flag = 0;
